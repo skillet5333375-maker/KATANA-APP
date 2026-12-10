@@ -3,186 +3,204 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>КАТАНА — Kirei Chemical</title>
+<title>КАТАНА — справочник</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  :root { --gap: 12px; }
+  :root { --pad: 16px; }
   * { box-sizing: border-box; }
   body {
+    margin: 0; padding: var(--pad);
     font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
-    margin: 0; padding: 16px 16px 32px;
     background: var(--tg-theme-bg-color, #fff);
     color: var(--tg-theme-text-color, #000);
   }
-  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  h1 { font-size: 22px; margin: 14px 0 4px; }
+  .subtitle { opacity: .65; font-size: 14px; margin-bottom: 18px; }
   .logo {
-    width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
-    background: linear-gradient(135deg, #d92b2b, #8a1212);
-    color: #fff; font-weight: 800; font-size: 22px;
-    display: flex; align-items: center; justify-content: center;
-  }
-  h1 { font-size: 20px; margin: 0; }
-  .subtitle { font-size: 13px; opacity: .6; margin: 0 0 16px 56px; }
-  .search {
-    width: 100%; padding: 12px 14px; margin-bottom: var(--gap);
-    border-radius: 12px; border: 1px solid var(--tg-theme-hint-color, #ccc);
-    background: var(--tg-theme-secondary-bg-color, #f4f4f5);
-    color: var(--tg-theme-text-color, #000); font-size: 15px; outline: none;
-  }
-  .menu-btn {
-    display: block; width: 100%; margin-bottom: 10px; padding: 15px 16px;
-    border: 0; border-radius: 12px; font-size: 16px; text-align: left;
+    width: 64px; height: 64px; border-radius: 16px;
     background: var(--tg-theme-button-color, #2481cc);
-    color: var(--tg-theme-button-text-color, #fff); cursor: pointer;
+    color: var(--tg-theme-button-text-color, #fff);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; font-weight: 700; margin-top: 8px;
   }
-  .menu-btn:active { opacity: .8; }
+  .btn {
+    display: block; width: 100%; margin: 10px 0; padding: 14px;
+    border: 0; border-radius: 12px; font-size: 16px; cursor: pointer;
+    background: var(--tg-theme-secondary-bg-color, #f0f0f0);
+    color: var(--tg-theme-text-color, #000);
+    text-align: left;
+  }
+  .btn.primary {
+    background: var(--tg-theme-button-color, #2481cc);
+    color: var(--tg-theme-button-text-color, #fff);
+    text-align: center;
+  }
   .card {
-    background: var(--tg-theme-secondary-bg-color, #f4f4f5);
-    border-radius: 14px; padding: 16px; margin-bottom: var(--gap);
-    font-size: 15px; line-height: 1.55; white-space: pre-line;
+    background: var(--tg-theme-secondary-bg-color, #f0f0f0);
+    border-radius: 12px; padding: 14px; margin: 10px 0;
+    white-space: pre-line; line-height: 1.5; font-size: 15px;
   }
-  .card b { display: block; margin-bottom: 8px; }
-  .card a { color: var(--tg-theme-link-color, #2481cc); word-break: break-all; }
-  .back-btn {
-    display: block; width: 100%; padding: 13px; border-radius: 12px;
+  .back {
+    background: none; border: 0; color: var(--tg-theme-link-color, #2481cc);
+    font-size: 15px; padding: 8px 0; cursor: pointer;
+  }
+  a { color: var(--tg-theme-link-color, #2481cc); word-break: break-all; }
+  #search {
+    width: 100%; padding: 12px; border-radius: 12px; margin-top: 14px;
     border: 1px solid var(--tg-theme-hint-color, #ccc);
-    background: transparent; color: var(--tg-theme-text-color, #000);
-    font-size: 15px; cursor: pointer; margin-top: 6px;
+    background: var(--tg-theme-secondary-bg-color, #f0f0f0);
+    color: var(--tg-theme-text-color, #000); font-size: 15px;
   }
-  label { display: block; font-size: 13px; opacity: .7; margin: 12px 0 6px; }
+  #results .btn { margin: 6px 0; }
+  label { display: block; font-size: 13px; opacity: .7; margin: 12px 0 4px; }
   input, textarea {
-    width: 100%; padding: 12px 14px; border-radius: 12px; font-size: 15px;
+    width: 100%; padding: 12px; border-radius: 10px; font-size: 15px;
     border: 1px solid var(--tg-theme-hint-color, #ccc);
-    background: var(--tg-theme-bg-color, #fff);
-    color: var(--tg-theme-text-color, #000); outline: none; resize: vertical;
+    background: var(--tg-theme-secondary-bg-color, #f0f0f0);
+    color: var(--tg-theme-text-color, #000);
   }
-  .hidden { display: none; }
+  textarea { min-height: 110px; resize: vertical; }
 </style>
 </head>
 <body>
 
-<!-- ===== ГЛАВНОЕ МЕНЮ ===== -->
-<div id="screen-menu">
-  <div class="brand">
-    <div class="logo">K</div>
-    <h1>КАТАНА</h1>
-  </div>
-  <p class="subtitle">Информационный бот Kirei Chemical</p>
-  <input id="search" class="search" type="search" placeholder="Поиск по справочнику…" oninput="runSearch()">
-  <div id="menu-list">
-    <button class="menu-btn" onclick="openScreen('info')">ℹ️ Общая информация</button>
-    <button class="menu-btn" onclick="openScreen('instr')">📘 Инструкции</button>
-    <button class="menu-btn" onclick="openScreen('contacts')">👥 Контакты администрации</button>
-    <button class="menu-btn" onclick="openScreen('feedback')">✉️ Обратная связь</button>
+<div class="screen active" id="home">
+  <div class="logo">K</div>
+  <h1>КАТАНА</h1>
+  <div class="subtitle">Ваш официальный информационный бот.<br>Выберите нужный пункт:</div>
+  <input id="search" placeholder="🔍 Поиск по справочнику" autocomplete="off">
+  <div id="results"></div>
+  <div id="menu">
+    <button class="btn" data-go="info">ⓘ Общая информация</button>
+    <button class="btn" data-go="guides">📖 Инструкции</button>
+    <button class="btn" data-go="contacts">✉ Контакты администрации</button>
+    <button class="btn" data-go="feedback">✍ Обратная связь</button>
   </div>
 </div>
 
-<!-- ===== ОБЩАЯ ИНФОРМАЦИЯ ===== -->
-<div id="screen-info" class="hidden">
-  <div class="card"><b>Kirei Chemical</b>
-Kirei Chemical — международный производитель сырьевых материалов и добавок премиум-качества для косметической и парфюмерной отраслей. Мы предоставляем реальный выбор лучшего сырья, основываясь на знании последних технологий, последних трендов и инновационных решений, которые применяются в данных масштабах условий.</div>
+<div class="screen" id="info">
+  <button class="back" data-go="home">↩ Назад</button>
+  <h1>Общая информация</h1>
+  <div class="card"><b>Kirei Chemical</b> — международный производитель сложных минеральных
+и органических реагентов для водоподготовки, очистки сточных
+и оборотных вод, первичной обработки и транспортировки нефти.
+Мы — Российский химический холдинг. Наш продукт сам «лечит» воду на Ватте. Мы —
+Екатеринбургское подразделение «Ф-Технолоджис», дочерней компании
+нешвановых реагентов, которые применяются в самых жестких условиях
+эксплуатации.</div>
   <div class="card"><b>ООО «КИРЕЙ»</b>
-123112, Россия, г. Москва, Пресненская набережная, д. 12
-✉️ info@kirei-chemical.ru
-📞 +7 495 510-96-66
-🌐 https://kirei-chemical.ru</div>
-  <button class="back-btn" onclick="goMenu()">↩ Назад</button>
+622712, Россия, г. Москва, Расторгуевское шоссе, д. 72
+info@kirei-chemical.com
++7 495 310 53 85</div>
 </div>
 
-<!-- ===== ИНСТРУКЦИИ ===== -->
-<div id="screen-instr" class="hidden">
-  <div class="card"><b>Инструкция</b>
-Откройте документ по кнопке ниже. Он откроется в браузере — оттуда можно сохранить PDF на телефон.</div>
-  <!-- Вставьте сюда ссылку на загруженный PDF-файл (например, с вашего сайта или Google Drive с доступом по ссылке) -->
-  <a href="https://kirei-chemical.ru/instrukciya.pdf" target="_blank">
-    <button class="menu-btn" style="text-align:center">📄 Открыть Инструкция.pdf</button>
-  </a>
-  <button class="back-btn" onclick="goMenu()">↩ Назад</button>
+<div class="screen" id="guides">
+  <button class="back" data-go="home">↩ Назад</button>
+  <h1>Инструкции</h1>
+  <div class="card">Актуальная производственная инструкция доступна по кнопке ниже. Файл откроется в браузере или скачается на устройство.</div>
+  <a id="pdfLink" class="btn primary" style="text-decoration:none" href="#" target="_blank" rel="noopener">📄 Открыть инструкцию (PDF)</a>
 </div>
 
-<!-- ===== КОНТАКТЫ АДМИНИСТРАЦИИ ===== -->
-<div id="screen-contacts" class="hidden">
-  <div class="card"><b>Связь с администрацией</b>
-Направляйте запросы через форму обратной связи в этом приложении или напрямую:
-
-✉️ <a href="mailto:info@kirei-chemical.ru">info@kirei-chemical.ru</a>
-💬 Telegram: <a href="https://t.me/Kirei_admin">@Kirei_admin</a>
-🌐 <a href="https://kirei-chemical.ru">https://kirei-chemical.ru</a>
-
-Также вы можете обратиться лично в рабочие часы.</div>
-  <button class="back-btn" onclick="goMenu()">↩ Назад</button>
+<div class="screen" id="contacts">
+  <button class="back" data-go="home">↩ Назад</button>
+  <h1>Контакты администрации</h1>
+  <div class="card">Направьте вопросы и специальную форму, а мы сотрем вам следующим:
+Email: <a href="mailto:info@kirei-chemical.com">info@kirei-chemical.com</a>
+Telegram: <a href="https://t.me/Kirei_admin">@Kirei_admin</a>
+Сайт: <a href="https://kirei-chemical.com" target="_blank" rel="noopener">kirei-chemical.com</a></div>
+  <div class="card">Также вы можете обратиться лично в рабочие часы.</div>
 </div>
 
-<!-- ===== ОБРАТНАЯ СВЯЗЬ ===== -->
-<div id="screen-feedback" class="hidden">
-  <div class="card"><b>Заявка</b>
-Заполните форму — заявка придёт администрации в Telegram.</div>
-  <label>Имя</label>
-  <input id="f-name" placeholder="Ваше имя">
-  <label>Контакт для ответа</label>
-  <input id="f-contact" placeholder="Телефон, @username или e-mail">
-  <label>Текст заявки</label>
-  <textarea id="f-text" rows="4" placeholder="Опишите ваш вопрос"></textarea>
-  <div style="height:14px"></div>
-  <button class="menu-btn" style="text-align:center" onclick="sendFeedback()">📤 Отправить</button>
-  <button class="back-btn" onclick="goMenu()">↩ Назад</button>
+<div class="screen" id="feedback">
+  <button class="back" data-go="home">↩ Назад</button>
+  <h1>Обратная связь</h1>
+  <form id="fbForm">
+    <label>Ваше имя</label>
+    <input id="fbName" required>
+    <label>Контакт для ответа (телеграм или телефон)</label>
+    <input id="fbContact" required>
+    <label>Текст обращения</label>
+    <textarea id="fbText" required></textarea>
+    <button class="btn primary" type="submit" style="margin-top:14px">Отправить заявку</button>
+  </form>
+  <div class="card" id="fbNote" style="display:none">Ваше обращение отправлено. В ближайшее время мы вам ответим.</div>
 </div>
 
 <script>
 const tg = window.Telegram.WebApp;
 tg.expand();
 
-// Кнопка «Назад» в шапке Telegram
-tg.BackButton.onClick(goMenu);
+// === НАСТРОЙКИ ===
+// Положите PDF рядом с index.html в репозитории и укажите его имя здесь.
+// Пример: "instrukciya.pdf" — файл лежит в корне репозитория.
+const PDF_URL = "instrukciya.pdf";
 
-const SCREENS = ['info', 'instr', 'contacts', 'feedback'];
-let current = 'menu';
+// Поисковый индекс: что найдётся через строку поиска на главном экране
+const SEARCH_INDEX = [
+  { title: "Общая информация", screen: "info" },
+  { title: "Реквизиты ООО «КИРЕЙ»", screen: "info" },
+  { title: "Инструкции (PDF)", screen: "guides" },
+  { title: "Контакты администрации", screen: "contacts" },
+  { title: "Обратная связь", screen: "feedback" },
+];
 
-function openScreen(id) {
-  tg.HapticFeedback.impactOccurred('light');
-  current = id;
-  document.getElementById('screen-menu').classList.add('hidden');
-  SCREENS.forEach(s => document.getElementById('screen-' + s).classList.toggle('hidden', s !== id));
-  tg.BackButton.show();
-  tg.MainButton.hide();
-}
-
-function goMenu() {
-  current = 'menu';
-  SCREENS.forEach(s => document.getElementById('screen-' + s).classList.add('hidden'));
-  document.getElementById('screen-menu').classList.remove('hidden');
-  tg.BackButton.hide();
-  document.getElementById('search').value = '';
-  runSearch();
-}
-
-// Живой поиск по содержимому разделов
-function runSearch() {
-  const q = document.getElementById('search').value.trim().toLowerCase();
-  if (!q) {
-    SCREENS.forEach(s => document.getElementById('screen-' + s).classList.remove('hidden'));
-    return;
+// --- Навигация: показываем РОВНО ОДИН экран ---
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'home') {
+    tg.BackButton.hide();
+  } else {
+    tg.BackButton.show();
   }
-  SCREENS.forEach(s => {
-    const visible = document.getElementById('screen-' + s).innerText.toLowerCase().includes(q);
-    document.getElementById('screen-' + s).classList.toggle('hidden', !visible);
+  window.scrollTo(0, 0);
+}
+
+// Все элементы с data-go переключают экран (кнопки меню, «Назад», результаты поиска)
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-go]');
+  if (el) showScreen(el.dataset.go);
+});
+
+tg.BackButton.onClick(() => showScreen('home'));
+
+// --- Поиск ---
+const searchInput = document.getElementById('search');
+const resultsBox = document.getElementById('results');
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim().toLowerCase();
+  resultsBox.innerHTML = '';
+  if (!q) return;
+  const hits = SEARCH_INDEX.filter(i => i.title.toLowerCase().includes(q));
+  hits.forEach(hit => {
+    const b = document.createElement('button');
+    b.className = 'btn';
+    b.dataset.go = hit.screen;
+    b.textContent = hit.title;
+    resultsBox.appendChild(b);
   });
-}
+});
 
-// Отправка заявки: данные приходят боту как service message (web_app_data)
-function sendFeedback() {
-  const data = {
-    type: 'заявка',
-    имя: document.getElementById('f-name').value.trim(),
-    контакт: document.getElementById('f-contact').value.trim(),
-    текст: document.getElementById('f-text').value.trim()
+// --- Ссылка на PDF ---
+document.getElementById('pdfLink').href = PDF_URL;
+
+// --- Форма обратной связи ---
+document.getElementById('fbForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const payload = {
+    type: 'feedback',
+    name: document.getElementById('fbName').value,
+    contact: document.getElementById('fbContact').value,
+    text: document.getElementById('fbText').value,
   };
-  if (!data.имя || !data.текст) {
-    tg.showPopup({ title: 'Не хватает данных', message: 'Заполните имя и текст заявки.' });
-    return;
+  if (tg.sendData) {
+    tg.sendData(JSON.stringify(payload)); // приложение закроется само
   }
-  tg.sendData(JSON.stringify(data, null, 2));
-}
+  document.getElementById('fbForm').reset();
+  document.getElementById('fbNote').style.display = 'block';
+});
 </script>
 </body>
 </html>
