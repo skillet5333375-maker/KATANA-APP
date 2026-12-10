@@ -1,290 +1,280 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>КАТАНА — Kirei Chemical</title>
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<title>KATANA — Kirei Chemical</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
-  :root {
-    --brand: #E31E24;
-    --brand-dark: #B31217;
-    --ink: #1A1A1E;
-    --muted: #8A8A93;
-    --bg: #F5F5F7;
-    --card: #FFFFFF;
-    --radius: 18px;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PT Sans", sans-serif;
-    background: var(--bg); color: var(--ink);
-    display: flex; justify-content: center;
-  }
-  .app {
-    width: 100%; max-width: 480px; min-height: 100vh;
-    padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
-  }
+:root{
+  --red:#E31E24; --red-dark:#B4161B;
+  --bg:#F4F4F6; --card:#FFFFFF; --text:#1A1A1E; --muted:#7A7A85;
+  --radius:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  background:var(--bg); color:var(--text);
+  padding-top:94px; /* отступ под шапку Telegram, чтобы ничего не наезжало */
+}
+main{padding:8px 16px 32px}
+.screen{display:none}
+.screen[hidden]{display:none !important}
+.screen.active{display:block}
 
-  /* ---------- экраны: скрыто всё, кроме активного ---------- */
-  .screen[hidden] { display: none !important; }
+/* Кнопка «Назад» — отдельной строкой ВНУТРИ контента, под шапкой Telegram */
+.backrow{margin:4px 0 14px}
+.back{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--card);border:1px solid #ECECEF;border-radius:12px;
+  padding:10px 16px;font-size:15px;font-weight:600;color:var(--red);
+  box-shadow:0 1px 3px rgba(0,0,0,.06);cursor:pointer;
+}
+.back:active{transform:scale(.97)}
 
-  /* ---------- шапка ---------- */
-  .topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; min-height: 44px; }
-  .back {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 40px; height: 40px; border-radius: 12px; border: none;
-    background: var(--card); color: var(--brand); font-size: 20px;
-    box-shadow: 0 1px 4px rgba(0,0,0,.06); cursor: pointer;
-  }
-  .topbar-title { font-size: 17px; font-weight: 700; }
+/* Главный экран */
+.hero{text-align:center;padding:18px 0 6px}
+.hero img{width:190px;max-width:70%}
+.hero h1{font-size:30px;letter-spacing:6px;margin-top:10px;font-weight:800}
+.hero .brandline{width:64px;height:4px;background:var(--red);border-radius:2px;margin:12px auto 6px}
+.hero p{color:var(--muted);font-size:14px}
 
-  /* ---------- главный экран ---------- */
-  .hero { text-align: center; padding: 18px 0 26px; }
-  .hero img { width: 200px; max-width: 70%; }
-  .hero h1 { font-size: 26px; font-weight: 800; letter-spacing: .06em; margin-top: 14px; }
-  .hero p { color: var(--muted); font-size: 14px; margin-top: 4px; }
-  .divider {
-    width: 44px; height: 4px; border-radius: 2px; background: var(--brand);
-    margin: 14px auto 0;
-  }
+.menu{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.card{
+  display:flex;align-items:center;gap:14px;
+  background:var(--card);border-radius:var(--radius);
+  padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.05);
+  cursor:pointer;transition:transform .12s ease;
+  border:none;width:100%;text-align:left;font:inherit;
+}
+.card:active{transform:scale(.98)}
+.card .ico{
+  width:46px;height:46px;flex:none;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  background:#FDECEC;color:var(--red);font-size:22px;
+}
+.card .t{font-size:16px;font-weight:700}
+.card .d{font-size:13px;color:var(--muted);margin-top:3px}
+.card .arr{margin-left:auto;color:#C9C9CF;font-size:20px}
 
-  /* ---------- меню ---------- */
-  .menu { display: flex; flex-direction: column; gap: 12px; }
-  .menu button {
-    display: flex; align-items: center; gap: 14px; text-align: left;
-    background: var(--card); border: none; border-radius: var(--radius);
-    padding: 16px 18px; cursor: pointer;
-    box-shadow: 0 1px 4px rgba(0,0,0,.05);
-    transition: transform .12s ease;
-    font: inherit; color: inherit; width: 100%;
-  }
-  .menu button:active { transform: scale(.97); }
-  .ico {
-    flex: 0 0 42px; height: 42px; border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
-    background: rgba(227,30,36,.10); color: var(--brand);
-  }
-  .menu b { font-size: 15.5px; display: block; }
-  .menu span { font-size: 12.5px; color: var(--muted); }
-  .arrow { margin-left: auto; color: #C7C7CE; font-size: 18px; }
+h2.title{font-size:22px;font-weight:800;margin-bottom:4px}
+.redbar{width:44px;height:4px;background:var(--red);border-radius:2px;margin:0 0 16px}
+.info-card{
+  background:var(--card);border-radius:var(--radius);
+  padding:18px;font-size:15px;line-height:1.55;
+  box-shadow:0 2px 10px rgba(0,0,0,.05);margin-bottom:12px;
+}
+.info-card b{color:var(--red-dark)}
 
-  /* ---------- карточки внутри разделов ---------- */
-  .card {
-    background: var(--card); border-radius: var(--radius);
-    padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.05);
-    margin-bottom: 14px; font-size: 14.5px; line-height: 1.55;
-  }
-  .card h3 { font-size: 15.5px; margin-bottom: 8px; }
-  .card + .card { margin-top: 0; }
-  .accent { color: var(--brand); font-weight: 600; }
-  .muted { color: var(--muted); font-size: 13px; }
+/* Просмотр PDF внутри приложения */
+#pdfStatus{padding:26px 0;text-align:center;color:var(--muted);font-size:14px}
+.spinner{
+  width:28px;height:28px;margin:0 auto 12px;border-radius:50%;
+  border:3px solid #ECECEF;border-top-color:var(--red);
+  animation:spin 1s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+#pdfPages{display:flex;flex-direction:column;gap:10px}
+.pdf-page{
+  background:var(--card);border-radius:12px;overflow:hidden;
+  box-shadow:0 2px 10px rgba(0,0,0,.07);
+}
+.pdf-page canvas{display:block;width:100%}
+.pdf-actions{display:flex;gap:10px;margin:14px 0}
+.btn{
+  flex:1;border:none;border-radius:12px;padding:13px;
+  font-size:15px;font-weight:700;cursor:pointer;
+}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:active{background:var(--red-dark)}
+.btn-ghost{background:var(--card);color:var(--red);border:1px solid #ECECEF}
 
-  a { color: var(--brand); text-decoration: none; font-weight: 600; }
+textarea{
+  width:100%;min-height:140px;border:1px solid #ECECEF;border-radius:12px;
+  padding:14px;font:inherit;font-size:15px;resize:vertical;background:var(--card);
+}
+label.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 6px}
+input.f{
+  width:100%;border:1px solid #ECECEF;border-radius:12px;
+  padding:13px 14px;font:inherit;font-size:15px;background:var(--card);
+}
 
-  .btn {
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    width: 100%; padding: 15px; border: none; border-radius: 14px;
-    background: var(--brand); color: #fff; font-size: 15.5px; font-weight: 700;
-    cursor: pointer; transition: transform .12s ease;
-  }
-  .btn:active { transform: scale(.97); }
-  .btn.ghost { background: rgba(227,30,36,.10); color: var(--brand); }
-
-  /* ---------- форма ---------- */
-  .field { margin-bottom: 12px; }
-  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
-  .field input, .field textarea {
-    width: 100%; border: 1.5px solid #E4E4EA; border-radius: 12px;
-    padding: 12px 14px; font: inherit; font-size: 14.5px; background: #fff; color: var(--ink);
-  }
-  .field textarea { min-height: 110px; resize: vertical; }
-  .field input:focus, .field textarea:focus { outline: none; border-color: var(--brand); }
-
-  .ver { text-align: center; color: #C0C0C8; font-size: 11px; margin-top: 22px; }
+footer{
+  text-align:center;color:#B9B9C0;font-size:12px;
+  padding:20px 0 26px;
+}
 </style>
 </head>
 <body>
-<div class="app">
+<main>
 
-  <!-- ЭКРАН: ГЛАВНЫЙ -->
-  <section class="screen" id="scr-main">
+  <!-- ГЛАВНЫЙ ЭКРАН -->
+  <section id="screen-main" class="screen active">
     <div class="hero">
       <img src="data:image/png;base64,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" alt="Kirei Chemical">
       <h1>КАТАНА</h1>
-      <p>Информационный бот Kirei Chemical</p>
-      <div class="divider"></div>
+      <div class="brandline"></div>
+      <p>Информационное мини-приложение</p>
     </div>
-    <div class="menu">
-      <button onclick="showScreen('info')">
-        <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8.5v-.5"/></svg></span>
-        <span><b>Общая информация</b><span>О компании Kirei Chemical</span></span>
-        <span class="arrow">›</span>
+    <nav class="menu">
+      <button class="card" data-go="screen-info">
+        <span class="ico">ℹ️</span>
+        <span><span class="t">Общая информация</span><br><span class="d">О продукте и применении</span></span>
+        <span class="arr">›</span>
       </button>
-      <button onclick="showScreen('instr')">
-        <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M10 14h4M10 17h4"/></svg></span>
-        <span><b>Инструкции</b><span>Производственная инструкция (PDF)</span></span>
-        <span class="arrow">›</span>
+      <button class="card" data-go="screen-instr">
+        <span class="ico">📄</span>
+        <span><span class="t">Инструкции</span><br><span class="d">Просмотр прямо в приложении</span></span>
+        <span class="arr">›</span>
       </button>
-      <button onclick="showScreen('contacts')">
-        <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg></span>
-        <span><b>Контакты администрации</b><span>Связаться с руководством</span></span>
-        <span class="arrow">›</span>
+      <button class="card" data-go="screen-contacts">
+        <span class="ico">📞</span>
+        <span><span class="t">Контакты администрации</span><br><span class="d">Связь с руководством</span></span>
+        <span class="arr">›</span>
       </button>
-      <button onclick="showScreen('feedback')">
-        <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
-        <span><b>Обратная связь</b><span>Задать вопрос руководству</span></span>
-        <span class="arrow">›</span>
+      <button class="card" data-go="screen-feedback">
+        <span class="ico">✉️</span>
+        <span><span class="t">Обратная связь</span><br><span class="d">Задать вопрос или предложить идею</span></span>
+        <span class="arr">›</span>
       </button>
+    </nav>
+  </section>
+
+  <!-- ОБЩАЯ ИНФОРМАЦИЯ -->
+  <section id="screen-info" class="screen" hidden>
+    <div class="backrow"><button class="back" data-back>‹ Назад</button></div>
+    <h2 class="title">Общая информация</h2>
+    <div class="redbar"></div>
+    <!-- ЗАМЕНИТЕ ТЕКСТ НА СВОЙ ОРИГИНАЛ -->
+    <div class="info-card">Здесь размещается текст раздела «Общая информация». Откройте этот блок в файле index.html и вставьте свой оригинальный текст вместо этого абзаца.</div>
+    <div class="info-card">Второй блок раздела — при необходимости удалите или продублируйте.</div>
+  </section>
+
+  <!-- ИНСТРУКЦИИ (просмотр PDF внутри приложения) -->
+  <section id="screen-instr" class="screen" hidden>
+    <div class="backrow"><button class="back" data-back>‹ Назад</button></div>
+    <h2 class="title">Инструкции</h2>
+    <div class="redbar"></div>
+    <div id="pdfStatus"><div class="spinner"></div>Загружаю инструкцию…</div>
+    <div id="pdfPages"></div>
+    <div class="pdf-actions">
+      <button class="btn btn-ghost" id="btnReload">Обновить</button>
+      <a class="btn btn-red" id="btnDownload" download="instrukciya.pdf">Скачать PDF</a>
     </div>
   </section>
 
-  <!-- ЭКРАН: ОБЩАЯ ИНФОРМАЦИЯ -->
-  <section class="screen" id="scr-info" hidden>
-    <div class="topbar">
-      <button class="back" onclick="goBack()">‹</button>
-      <span class="topbar-title">Общая информация</span>
-    </div>
-    <div class="card">
-      <h3>Kirei Chemical</h3>
-      <p>«Kirei Chemical» — международный производитель, создающий инновационные и высококачественные продукты для реагентов водоподготовки и перекачки оборудования. <br><br>«Для России и не только. Мы — не просто ваши партнёры по бизнесу. Мы — ваша команда, которая не делает ничего половинчатого на пути к технологическому совершенству и инновационным решениям, которые изменят в нашу пользу условия выбора».</p>
-    </div>
-    <div class="card">
-      <h3>ООО «КИРЕЙ»</h3>
-      <p>125212, Россия, г. Москва, Проектируемый проезд № 12<br>
-      <a href="mailto:info@kirei-chemical.ru">info@kirei-chemical.ru</a><br>
-      <a href="tel:+74992893945">+7 499 289-39-45</a></p>
-    </div>
+  <!-- КОНТАКТЫ -->
+  <section id="screen-contacts" class="screen" hidden>
+    <div class="backrow"><button class="back" data-back>‹ Назад</button></div>
+    <h2 class="title">Контакты администрации</h2>
+    <div class="redbar"></div>
+    <!-- ЗАМЕНИТЕ ТЕКСТ НА СВОИ КОНТАКТЫ -->
+    <div class="info-card">Телефон администрации, e-mail и адрес размещаются здесь. Откройте этот блок в файле и вставьте актуальные контакты.</div>
   </section>
 
-  <!-- ЭКРАН: ИНСТРУКЦИИ -->
-  <section class="screen" id="scr-instr" hidden>
-    <div class="topbar">
-      <button class="back" onclick="goBack()">‹</button>
-      <span class="topbar-title">Инструкции</span>
+  <!-- ОБРАТНАЯ СВЯЗЬ -->
+  <section id="screen-feedback" class="screen" hidden>
+    <div class="backrow"><button class="back" data-back>‹ Назад</button></div>
+    <h2 class="title">Обратная связь</h2>
+    <div class="redbar"></div>
+    <div class="info-card">
+      <label class="f">Ваше имя</label>
+      <input class="f" id="fbName" placeholder="Иван Иванов">
+      <label class="f">Сообщение</label>
+      <textarea id="fbText" placeholder="Ваш вопрос или предложение…"></textarea>
     </div>
-    <div class="card">
-      <h3>Производственная инструкция</h3>
-      <p class="muted">Откройте актуальную версию инструкции. Файл можно посмотреть или сохранить на устройство.</p>
-    </div>
-    <button class="btn" onclick="openPdf()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-      Открыть Инструкция.pdf
-    </button>
+    <button class="btn btn-red" id="fbSend">Отправить</button>
   </section>
 
-  <!-- ЭКРАН: КОНТАКТЫ -->
-  <section class="screen" id="scr-contacts" hidden>
-    <div class="topbar">
-      <button class="back" onclick="goBack()">‹</button>
-      <span class="topbar-title">Контакты администрации</span>
-    </div>
-    <div class="card">
-      <p><span class="accent">Почта:</span> <a href="mailto:info@kirei-chemical.ru">info@kirei-chemical.ru</a></p>
-    </div>
-    <div class="card">
-      <p><span class="accent">Telegram:</span> <a href="https://t.me/Kirei_admin">@Kirei_admin</a></p>
-    </div>
-    <div class="card">
-      <p><span class="accent">Сайт:</span> <a href="https://kirei-chemical.ru" target="_blank">kirei-chemical.ru</a></p>
-    </div>
-  </section>
-
-  <!-- ЭКРАН: ОБРАТНАЯ СВЯЗЬ -->
-  <section class="screen" id="scr-feedback" hidden>
-    <div class="topbar">
-      <button class="back" onclick="goBack()">‹</button>
-      <span class="topbar-title">Обратная связь</span>
-    </div>
-    <div class="card">
-      <p>Направьте вопрос и специалисты фирмы «Kirei Chemical» ответят вам в ближайшее время.</p>
-    </div>
-    <form id="fb-form">
-      <div class="field">
-        <label for="f-name">Ваше имя</label>
-        <input id="f-name" type="text" placeholder="Иван" required>
-      </div>
-      <div class="field">
-        <label for="f-contact">Контакт для ответа</label>
-        <input id="f-contact" type="text" placeholder="Телефон или e-mail" required>
-      </div>
-      <div class="field">
-        <label for="f-text">Ваш вопрос</label>
-        <textarea id="f-text" placeholder="Опишите вопрос…" required></textarea>
-      </div>
-      <button class="btn" type="submit">Отправить</button>
-    </form>
-  </section>
-
-  <div class="ver">Kirei Chemical · v2.0</div>
-</div>
+</main>
+<footer>Kirei Chemical · v2.2</footer>
 
 <script>
-  const PDF_URL = "instrukciya.pdf";
+/* ============ НАСТРОЙКИ ============ */
+const PDF_URL = "instrukciya.pdf"; // файл инструкции в корне репозитория
 
-  let history = [];
-  let screens = ['main', 'info', 'instr', 'contacts', 'feedback'];
+const tg = window.Telegram && Telegram.WebApp ? Telegram.WebApp : null;
+if (tg){ tg.ready(); tg.expand(); }
 
-  function showScreen(id, pushHistory = true) {
-    if (pushHistory && id !== current()) history.push(current());
-    screens.forEach(s => document.getElementById('scr-' + s).hidden = (s !== id));
-    try {
-      if (window.Telegram && Telegram.WebApp) {
-        Telegram.WebApp.HapticFeedback.impactOccurred('light');
-        if (id === 'main') Telegram.WebApp.BackButton.hide();
-        else Telegram.WebApp.BackButton.show();
-      }
-    } catch (e) {}
-    window.scrollTo(0, 0);
+/* ============ ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ ============
+   Один механизм: скрыто всё через атрибут hidden,
+   виден только активный экран. Двум экранам открыться одновременно нельзя. */
+const screens = document.querySelectorAll('.screen');
+function showScreen(id){
+  screens.forEach(s => { s.hidden = true; s.classList.remove('active'); });
+  const target = document.getElementById(id);
+  target.hidden = false;
+  target.classList.add('active');
+  window.scrollTo(0,0);
+  if (tg && tg.BackButton){
+    if (id === 'screen-main') tg.BackButton.hide();
+    else { try{ tg.BackButton.show(); }catch(e){} }
   }
+  if (id === 'screen-instr') loadPdf(); // ленивая загрузка PDF при первом открытии
+}
+document.querySelectorAll('[data-go]').forEach(b =>
+  b.addEventListener('click', () => showScreen(b.dataset.go)));
+document.querySelectorAll('[data-back]').forEach(b =>
+  b.addEventListener('click', () => showScreen('screen-main')));
+if (tg && tg.BackButton) tg.BackButton.onClick(() => showScreen('screen-main'));
 
-  function current() {
-    return screens.find(s => !document.getElementById('scr-' + s).hidden) || 'main';
-  }
+/* ============ ПРОСМОТР PDF ВНУТРИ ПРИЛОЖЕНИЯ ============ */
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-  function goBack() {
-    showScreen(history.pop() || 'main', false);
-  }
+document.getElementById('btnDownload').href = PDF_URL;
 
-  function openPdf() {
-    try {
-      if (window.Telegram && Telegram.WebApp) {
-        Telegram.WebApp.openLink(new URL(PDF_URL, location.href).href);
-        return;
-      }
-    } catch (e) {}
-    window.open(new URL(PDF_URL, location.href).href, '_blank');
-  }
-
-  document.getElementById('fb-form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    const payload = JSON.stringify({
-      type: 'feedback',
-      name: document.getElementById('f-name').value,
-      contact: document.getElementById('f-contact').value,
-      text: document.getElementById('f-text').value
-    });
-    try {
-      if (window.Telegram && Telegram.WebApp) {
-        Telegram.WebApp.sendData(payload);
-        return;
-      }
-    } catch (e) {}
-    alert('Заявка отправлена!');
-    this.reset();
-  });
-
-  try {
-    if (window.Telegram && Telegram.WebApp) {
-      Telegram.WebApp.ready();
-      Telegram.WebApp.expand();
-      Telegram.WebApp.BackButton.onClick(goBack);
-      Telegram.WebApp.setHeaderColor('#F5F5F7');
+let pdfLoaded = false;
+async function loadPdf(force){
+  if (pdfLoaded && !force) return;
+  const status = document.getElementById('pdfStatus');
+  const wrap = document.getElementById('pdfPages');
+  wrap.innerHTML = '';
+  status.style.display = 'block';
+  status.innerHTML = '<div class="spinner"></div>Загружаю инструкцию…';
+  try{
+    const doc = await pdfjsLib.getDocument({url: PDF_URL}).promise;
+    for (let i = 1; i <= doc.numPages; i++){
+      const page = await doc.getPage(i);
+      const box = document.createElement('div');
+      box.className = 'pdf-page';
+      const canvas = document.createElement('canvas');
+      box.appendChild(canvas);
+      wrap.appendChild(box);
+      const base = page.getViewport({scale: 1});
+      const cssWidth = Math.min(wrap.clientWidth, 720);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const vp = page.getViewport({scale: (cssWidth / base.width) * dpr});
+      canvas.width = vp.width; canvas.height = vp.height;
+      canvas.style.width = cssWidth + 'px';
+      await page.render({canvasContext: canvas.getContext('2d'), viewport: vp}).promise;
     }
-  } catch (e) {}
+    status.style.display = 'none';
+    pdfLoaded = true;
+  }catch(e){
+    status.innerHTML = 'Не удалось открыть файл «' + PDF_URL + '».<br>Проверьте, что он залит в репозиторий и называется именно так.';
+  }
+}
+document.getElementById('btnReload').addEventListener('click', () => loadPdf(true));
 
-  showScreen('main', false);
+/* ============ ОБРАТНАЯ СВЯЗЬ ============ */
+document.getElementById('fbSend').addEventListener('click', () => {
+  const name = document.getElementById('fbName').value.trim();
+  const text = document.getElementById('fbText').value.trim();
+  if (!text){ alert('Напишите сообщение'); return; }
+  const payload = 'Обращение через мини-приложение\n' +
+    (name ? 'Имя: ' + name + '\n' : '') + 'Сообщение: ' + text;
+  if (tg && tg.sendData){
+    tg.sendData(payload);          // приходит боту как web_app_data
+    document.getElementById('fbText').value = '';
+    alert('Обращение отправлено');
+  } else {
+    alert('Форма работает внутри Telegram-бота');
+  }
+});
 </script>
 </body>
 </html>
